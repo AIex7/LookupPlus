@@ -1,12 +1,12 @@
 # SpaceLookUp
 
-A macOS menu bar app with an ON/OFF toggle that turns the **Space** key into an instant dictionary Look Up trigger:
+A lightweight macOS menu bar app that turns the **Space** key into an instant dictionary Look Up (`⌘⌃D`) trigger — automatically adapting to your active keyboard layout (QWERTY, Canary, Colemak, Dvorak, etc.).
 
-- **Toggled OFF**: Does nothing; Space works normally everywhere.
-- **Toggled ON**:
-  - **Over regular text**: Consumes Space and sends `⌘⌃D` (macOS native Look Up).
-  - **Over Live Text in an image** (e.g. Preview, Photos, Quick Look, Safari `<img>`): Consumes Space, right-clicks at the cursor, and triggers the context menu's **Look Up “…”** item for whatever word is selected.
-  - Modifier combinations like `⌘Space`, `⇧Space`, etc. pass through untouched.
+## Features
+- **Menu bar Control Center UI**: Click the dictionary icon in the menu bar to toggle ON/OFF (green dot indicator when active, dimmed outline when off).
+- **`⌥Space` global shortcut**: Toggle SpaceLookUp ON or OFF from anywhere.
+- **Layout-aware `⌘⌃D`**: Resolves whichever physical key outputs `"d"` in your active keyboard layout (e.g., physical `C` on Canary, physical `D` on QWERTY).
+- **Non-intrusive when OFF**: Plain Space passes through untouched; modifier combos like `⌘Space` and `⇧Space` always pass through.
 
 ## Build & Run
 
@@ -16,14 +16,12 @@ chmod +x build_app.sh
 open SpaceLookUp.app
 ```
 
-Look for the **book icon** in your macOS menu bar (`book` when OFF, `book.fill` when ON).
-
 ## Permissions
 
-SpaceLookUp needs **Accessibility** permission to intercept Space, inspect the element under your cursor, send `⌘⌃D` / right-click, and click the `Look Up “…”` menu item:
+SpaceLookUp requires **Accessibility** permission to intercept Space / `⌥Space` and send `⌘⌃D`:
 
-1. Click the book icon in the menu bar.
-2. Click **Grant Access** (or **Open Settings** → **Privacy & Security** → **Accessibility**).
+1. Click the dictionary icon in the menu bar.
+2. Click **Grant Accessibility Access…** (or **Open Accessibility Settings…** → **Privacy & Security** → **Accessibility**).
 3. Enable **SpaceLookUp**.
 
 ## Tests

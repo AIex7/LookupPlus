@@ -26,9 +26,6 @@ final class SpaceInterceptManager: ObservableObject {
     private var inputSourceObserver: NSObjectProtocol?
     private var swallowingLookupSpace = false
     private var swallowingToggleSpace = false
-    private var isProcessingAction = false
-
-    private let actionQueue = DispatchQueue(label: "com.local.SpaceLookUp.actions", qos: .userInteractive)
 
     init() {
         refreshPermissionStatus()
@@ -207,50 +204,20 @@ final class SpaceInterceptManager: ObservableObject {
             }
 
             swallowingLookupSpace = true
-            triggerLookUpAtCursor()
+            triggerLookUp()
             return nil
         }
 
         return Unmanaged.passUnretained(event)
     }
 
-    private func triggerLookUpAtCursor() {
-        guard !isProcessingAction else { return }
-        isProcessingAction = true
-
-        let cursorLocation = CGEvent(source: nil)?.location ?? .zero
+    private func triggerLookUp() {
         let resolvedDKeyCode = KeyboardLayoutResolver.keyCode(for: "d") ?? CGKeyCode(kVK_ANSI_D)
         refreshKeyboardLayout()
 
-        actionQueue.async { [weak self] in
-            let inspection = AXCursorInspector.inspect(at: cursorLocation)
-            let targetKind = CursorTextClassifier.classify(
-                cursorChain: inspection.chain,
-                focusedNodeHasSelectedText: inspection.focusedHasSelection
-            )
-
-            let result: LookUpActionResult
-            switch targetKind {
-            case .regularText:
-                result = LookUpActions.sendCmdCtrlD(keyCode: resolvedDKeyCode)
-            case .liveImageText:
-                result = LookUpActions.performRightClickLookUp(at: cursorLocation)
-            }
-
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.isProcessingAction = false
-                switch result {
-                case .sentCmdCtrlD:
-                    self.lastActionSummary = "Regular text → ⌘⌃D"
-                case .clickedLookUpMenuItem(let title):
-                    self.lastActionSummary = "Live Text → \(title)"
-                case .noContextMenuOpened:
-                    self.lastActionSummary = "No context menu opened"
-                case .noLookUpItemInMenu:
-                    self.lastActionSummary = "Menu opened (no Look Up)"
-                }
-            }
+        DispatchQueue.main.async { [weak self] in
+            LookUpActions.sendCmdCtrlD(keyCode: resolvedDKeyCode)
+            self?.lastActionSummary = "Looked up (⌘⌃D)"
         }
     }
 

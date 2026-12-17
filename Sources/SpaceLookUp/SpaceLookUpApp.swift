@@ -107,17 +107,19 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     private static func makeMenuBarIcon(isEnabled: Bool) -> NSImage {
-        let size = NSSize(width: 22, height: 18)
+        let size = NSSize(width: 20, height: 18)
         let image = NSImage(size: size, flipped: false) { rect in
-            let symbolName = isEnabled ? "character.book.closed.fill" : "character.book.closed"
-            let config = NSImage.SymbolConfiguration(pointSize: 14.5, weight: .medium)
-            guard let baseSymbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: "SpaceLookUp")?
+            let config = NSImage.SymbolConfiguration(
+                pointSize: 15,
+                weight: isEnabled ? .semibold : .regular
+            )
+            guard let baseSymbol = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: "SpaceLookUp")?
                 .withSymbolConfiguration(config) else {
                 return false
             }
 
             let tintColor = isEnabled
-                ? NSColor.labelColor
+                ? NSColor.systemBlue
                 : NSColor.labelColor.withAlphaComponent(0.45)
 
             let tintedSymbol = NSImage(size: baseSymbol.size, flipped: false) { symRect in
@@ -129,36 +131,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
             let symSize = tintedSymbol.size
             let drawRect = NSRect(
-                x: (rect.width - symSize.width) / 2 - (isEnabled ? 1.5 : 0),
+                x: (rect.width - symSize.width) / 2,
                 y: (rect.height - symSize.height) / 2,
                 width: symSize.width,
                 height: symSize.height
             )
             tintedSymbol.draw(in: drawRect)
-
-            if isEnabled {
-                let dotDiameter: CGFloat = 5.5
-                let haloPadding: CGFloat = 1.5
-                let dotRect = NSRect(
-                    x: rect.maxX - dotDiameter - 1.0,
-                    y: 1.5,
-                    width: dotDiameter,
-                    height: dotDiameter
-                )
-
-                // Clear a crisp halo behind the dot so it separates cleanly from the book icon
-                if let ctx = NSGraphicsContext.current?.cgContext {
-                    ctx.saveGState()
-                    ctx.setBlendMode(.clear)
-                    let haloRect = dotRect.insetBy(dx: -haloPadding, dy: -haloPadding)
-                    ctx.fillEllipse(in: haloRect)
-                    ctx.restoreGState()
-                }
-
-                NSColor.systemGreen.setFill()
-                NSBezierPath(ovalIn: dotRect).fill()
-            }
-
             return true
         }
         image.isTemplate = false

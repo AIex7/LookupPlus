@@ -58,35 +58,35 @@ func renderIconPNG(px: Int) -> Data {
     let radius = cardRect.width * 0.225
     let path = NSBezierPath(roundedRect: cardRect, xRadius: radius, yRadius: radius)
 
-    // Deep indigo-to-blue macOS gradient background
+    // Clean dark-slate macOS squircle background
     let gradient = NSGradient(
-        starting: NSColor(calibratedRed: 0.14, green: 0.36, blue: 0.88, alpha: 1.0),
-        ending: NSColor(calibratedRed: 0.36, green: 0.22, blue: 0.86, alpha: 1.0)
+        starting: NSColor(calibratedRed: 0.14, green: 0.16, blue: 0.21, alpha: 1.0),
+        ending: NSColor(calibratedRed: 0.08, green: 0.09, blue: 0.13, alpha: 1.0)
     )!
-    gradient.draw(in: path, angle: -55)
+    gradient.draw(in: path, angle: -90)
 
-    // Subtle top gloss highlight
-    NSColor.white.withAlphaComponent(0.16).setStroke()
+    // Subtle edge highlight
+    NSColor.white.withAlphaComponent(0.12).setStroke()
     path.lineWidth = max(1, s * 0.012)
     path.stroke()
 
-    // Crisp white dictionary symbol centered
+    // Crisp magnifying glass symbol in macOS blue
     let symConfig = NSImage.SymbolConfiguration(pointSize: s * 0.44, weight: .semibold)
-    if let symbol = NSImage(systemSymbolName: "character.book.closed.fill", accessibilityDescription: nil)?
+    if let symbol = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: nil)?
         .withSymbolConfiguration(symConfig) {
-        let whiteSym = NSImage(size: symbol.size, flipped: false) { r in
+        let tintedSym = NSImage(size: symbol.size, flipped: false) { r in
             symbol.draw(in: r)
-            NSColor.white.set()
+            NSColor(calibratedRed: 0.22, green: 0.56, blue: 1.0, alpha: 1.0).set()
             r.fill(using: .sourceAtop)
             return true
         }
         let symRect = NSRect(
-            x: (s - whiteSym.size.width) / 2,
-            y: (s - whiteSym.size.height) / 2,
-            width: whiteSym.size.width,
-            height: whiteSym.size.height
+            x: (s - tintedSym.size.width) / 2,
+            y: (s - tintedSym.size.height) / 2,
+            width: tintedSym.size.width,
+            height: tintedSym.size.height
         )
-        whiteSym.draw(in: symRect)
+        tintedSym.draw(in: symRect)
     }
 
     NSGraphicsContext.restoreGraphicsState()
