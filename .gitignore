@@ -2,3 +2,6 @@
 .swiftpm/
 .DS_Store
 SpaceLookUp.app/
+xcuserdata/
+*.xcuserstate
+DerivedData/

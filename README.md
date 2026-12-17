@@ -1,12 +1,12 @@
 # SpaceLookUp
 
-A lightweight macOS menu bar app that turns the **Space** key into an instant dictionary Look Up (`⌘⌃D`) trigger — automatically adapting to your active keyboard layout (QWERTY, Canary, Colemak, Dvorak, etc.).
+A lightweight macOS menu bar app + embedded Safari Web Extension that turns the **Space** key into an instant dictionary Look Up trigger:
 
-## Features
-- **Menu bar Control Center UI**: Click the dictionary icon in the menu bar to toggle ON/OFF (green dot indicator when active, dimmed outline when off).
-- **`⌥Space` global shortcut**: Toggle SpaceLookUp ON or OFF from anywhere.
-- **Layout-aware `⌘⌃D`**: Resolves whichever physical key outputs `"d"` in your active keyboard layout (e.g., physical `C` on Canary, physical `D` on QWERTY).
-- **Non-intrusive when OFF**: Plain Space passes through untouched; modifier combos like `⌘Space` and `⇧Space` always pass through.
+- **Outside Safari**: Sends layout-aware `⌘⌃D` (automatically adapts to Canary, QWERTY, Colemak, Dvorak, etc.).
+- **Inside Safari**:
+  - **Over an image or video**: Sends layout-aware `⌘⌃D` (so macOS Live Text works on images and paused videos).
+  - **Over text** (including `<a>` links, tables, etc., bypassing Safari's Link Preview): Reads the exact character under your cursor and up to 9 following characters (10 chars total), queries macOS's installed dictionaries from 10 chars down to 1 char for the longest hit, and opens macOS's native styled Dictionary popup for that word.
+- **`⌥Space` global shortcut**: Toggle SpaceLookUp ON/OFF from anywhere (dimmed monochrome magnifying glass when OFF, macOS blue when ON).
 
 ## Build & Run
 
@@ -16,13 +16,13 @@ chmod +x build_app.sh
 open SpaceLookUp.app
 ```
 
-## Permissions
+## Permissions & Enabling the Safari Extension
 
-SpaceLookUp requires **Accessibility** permission to intercept Space / `⌥Space` and send `⌘⌃D`:
-
-1. Click the dictionary icon in the menu bar.
-2. Click **Grant Accessibility Access…** (or **Open Accessibility Settings…** → **Privacy & Security** → **Accessibility**).
-3. Enable **SpaceLookUp**.
+1. **Accessibility**: Click the magnifying glass in the menu bar → **Grant Accessibility Access…** → enable **SpaceLookUp** in **System Settings → Privacy & Security → Accessibility**.
+2. **Safari Extension** (since the local build is ad-hoc signed):
+   - Open **Safari → Settings → Advanced** and check **Show features for web developers** (if not already enabled).
+   - Open **Safari → Settings → Developer** and check **Allow unsigned extensions**.
+   - Open **Safari → Settings → Extensions**, enable **SpaceLookUp**, and allow it on **All Websites**.
 
 ## Tests
 

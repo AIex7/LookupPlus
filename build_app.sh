@@ -3,8 +3,11 @@ set -euo pipefail
 
 APP_NAME="SpaceLookUp"
 BUNDLE_ID="com.local.SpaceLookUp"
+EXT_NAME="SpaceLookUpExtension"
+EXT_BUNDLE_ID="${BUNDLE_ID}.Extension"
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_BUNDLE="${ROOT_DIR}/${APP_NAME}.app"
+EXT_BUNDLE="${APP_BUNDLE}/Contents/PlugIns/${EXT_NAME}.appex"
 
 cd "${ROOT_DIR}"
 
@@ -12,20 +15,42 @@ echo "Building ${APP_NAME} (release)..."
 swift build -c release ${SWIFT_BUILD_FLAGS:-}
 
 BIN_PATH="$(swift build -c release ${SWIFT_BUILD_FLAGS:-} --show-bin-path)/${APP_NAME}"
+SDK_PATH="$(xcrun --show-sdk-path)"
 
 rm -rf "${APP_BUNDLE}"
 mkdir -p "${APP_BUNDLE}/Contents/MacOS"
 mkdir -p "${APP_BUNDLE}/Contents/Resources"
+mkdir -p "${EXT_BUNDLE}/Contents/MacOS"
+mkdir -p "${EXT_BUNDLE}/Contents/Resources"
 
 cp "${BIN_PATH}" "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
 
-# Generate a crisp macOS AppIcon.icns directly in Swift (PNG-backed ICNS chunks)
-swift - "${APP_BUNDLE}/Contents/Resources/AppIcon.icns" <<'SWIFT'
+echo "Building ${EXT_NAME}.appex..."
+swiftc -O \
+    -parse-as-library \
+    -application-extension \
+    -target arm64-apple-macosx13.0 \
+    -sdk "${SDK_PATH}" \
+    -module-name "${EXT_NAME}" \
+    -framework Foundation \
+    -framework SafariServices \
+    -Xlinker -e -Xlinker _NSExtensionMain \
+    "${ROOT_DIR}/SafariExtension/SafariWebExtensionHandler.swift" \
+    -o "${EXT_BUNDLE}/Contents/MacOS/${EXT_NAME}"
+
+cp "${ROOT_DIR}/SafariExtension/Resources/manifest.json" "${EXT_BUNDLE}/Contents/Resources/"
+cp "${ROOT_DIR}/SafariExtension/Resources/background.js" "${EXT_BUNDLE}/Contents/Resources/"
+cp "${ROOT_DIR}/SafariExtension/Resources/content.js" "${EXT_BUNDLE}/Contents/Resources/"
+
+# Generate AppIcon.icns for the app AND PNG icons (48, 96, 128) for the Safari extension
+swift - "${APP_BUNDLE}/Contents/Resources/AppIcon.icns" "${EXT_BUNDLE}/Contents/Resources" <<'SWIFT'
 import AppKit
 import Foundation
 
-let outPath = CommandLine.arguments[1]
-let entries: [(String, Int)] = [
+let icnsPath = CommandLine.arguments[1]
+let extResDir = CommandLine.arguments[2]
+
+let icnsEntries: [(String, Int)] = [
     ("icp4", 16),
     ("icp5", 32),
     ("ic07", 128),
@@ -94,7 +119,7 @@ func renderIconPNG(px: Int) -> Data {
 }
 
 var body = Data()
-for (fourCC, px) in entries {
+for (fourCC, px) in icnsEntries {
     let png = renderIconPNG(px: px)
     var chunkLen = UInt32(png.count + 8).bigEndian
     body.append(fourCC.data(using: .ascii)!)
@@ -107,9 +132,50 @@ icns.append("icns".data(using: .ascii)!)
 var totalLen = UInt32(body.count + 8).bigEndian
 icns.append(Data(bytes: &totalLen, count: 4))
 icns.append(body)
+try icns.write(to: URL(fileURLWithPath: icnsPath))
 
-try icns.write(to: URL(fileURLWithPath: outPath))
+for px in [48, 96, 128] {
+    let png = renderIconPNG(px: px)
+    let url = URL(fileURLWithPath: extResDir).appendingPathComponent("icon-\(px).png")
+    try png.write(to: url)
+}
 SWIFT
+
+cat > "${EXT_BUNDLE}/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>${APP_NAME}</string>
+    <key>CFBundleExecutable</key>
+    <string>${EXT_NAME}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${EXT_BUNDLE_ID}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>${APP_NAME}</string>
+    <key>CFBundlePackageType</key>
+    <string>XPC!</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>NSExtension</key>
+    <dict>
+        <key>NSExtensionPointIdentifier</key>
+        <string>com.apple.Safari.web-extension</string>
+        <key>NSExtensionPrincipalClass</key>
+        <string>SafariWebExtensionHandler</string>
+    </dict>
+</dict>
+</plist>
+EOF
 
 cat > "${APP_BUNDLE}/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -144,7 +210,8 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-codesign --force --deep --sign - "${APP_BUNDLE}"
+codesign --force --sign - "${EXT_BUNDLE}"
+codesign --force --sign - "${APP_BUNDLE}"
 
-echo "Built ${APP_BUNDLE}"
+echo "Built ${APP_BUNDLE} (with embedded ${EXT_NAME}.appex)"
 echo "Launch with: open \"${APP_BUNDLE}\""

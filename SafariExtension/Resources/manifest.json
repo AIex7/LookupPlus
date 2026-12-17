@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SpaceLookUp",
+  "version": "1.0",
+  "description": "Reads the text under the cursor in Safari for SpaceLookUp's macOS Dictionary lookup.",
+  "icons": {
+    "48": "icon-48.png",
+    "96": "icon-96.png",
+    "128": "icon-128.png"
+  },
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

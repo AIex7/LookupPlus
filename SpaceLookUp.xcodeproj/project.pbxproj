@@ -1,0 +1,464 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* DictionaryLookupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* DictionaryLookupService.swift */; };
+		A10000020000000000000001 /* KeyboardLayoutResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000001 /* KeyboardLayoutResolver.swift */; };
+		A10000030000000000000001 /* LookUpActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000001 /* LookUpActions.swift */; };
+		A10000040000000000000001 /* SafariExtensionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* SafariExtensionBridge.swift */; };
+		A10000050000000000000001 /* SpaceInterceptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* SpaceInterceptManager.swift */; };
+		A10000060000000000000001 /* SpaceLookUpApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000001 /* SpaceLookUpApp.swift */; };
+		A10000070000000000000001 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* AppIcon.icns */; };
+		A10000080000000000000001 /* SpaceLookUpExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = P10000020000000000000001 /* SpaceLookUpExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A20000010000000000000001 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* SafariWebExtensionHandler.swift */; };
+		A20000020000000000000001 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = F20000020000000000000001 /* manifest.json */; };
+		A20000030000000000000001 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = F20000030000000000000001 /* background.js */; };
+		A20000040000000000000001 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = F20000040000000000000001 /* content.js */; };
+		A20000050000000000000001 /* icon-48.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000050000000000000001 /* icon-48.png */; };
+		A20000060000000000000001 /* icon-96.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000060000000000000001 /* icon-96.png */; };
+		A20000070000000000000001 /* icon-128.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000070000000000000001 /* icon-128.png */; };
+		A20000080000000000000001 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F30000010000000000000001 /* SafariServices.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D10000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R10000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T10000020000000000000001;
+			remoteInfo = SpaceLookUpExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B10000040000000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000080000000000000001 /* SpaceLookUpExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F10000010000000000000001 /* DictionaryLookupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryLookupService.swift; sourceTree = "<group>"; };
+		F10000020000000000000001 /* KeyboardLayoutResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayoutResolver.swift; sourceTree = "<group>"; };
+		F10000030000000000000001 /* LookUpActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpActions.swift; sourceTree = "<group>"; };
+		F10000040000000000000001 /* SafariExtensionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariExtensionBridge.swift; sourceTree = "<group>"; };
+		F10000050000000000000001 /* SpaceInterceptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceInterceptManager.swift; sourceTree = "<group>"; };
+		F10000060000000000000001 /* SpaceLookUpApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLookUpApp.swift; sourceTree = "<group>"; };
+		F10000070000000000000001 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		F10000080000000000000001 /* SpaceLookUp-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SpaceLookUp-Info.plist"; sourceTree = "<group>"; };
+		F20000010000000000000001 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		F20000020000000000000001 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		F20000030000000000000001 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
+		F20000040000000000000001 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = content.js; sourceTree = "<group>"; };
+		F20000050000000000000001 /* icon-48.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-48.png"; sourceTree = "<group>"; };
+		F20000060000000000000001 /* icon-96.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-96.png"; sourceTree = "<group>"; };
+		F20000070000000000000001 /* icon-128.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-128.png"; sourceTree = "<group>"; };
+		F20000080000000000000001 /* SpaceLookUpExtension-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SpaceLookUpExtension-Info.plist"; sourceTree = "<group>"; };
+		F20000090000000000000001 /* SpaceLookUpExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SpaceLookUpExtension.entitlements"; sourceTree = "<group>"; };
+		F30000010000000000000001 /* SafariServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SafariServices.framework; path = System/Library/Frameworks/SafariServices.framework; sourceTree = SDKROOT; };
+		P10000010000000000000001 /* SpaceLookUp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpaceLookUp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		P10000020000000000000001 /* SpaceLookUpExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpaceLookUpExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B10000020000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000020000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000080000000000000001 /* SafariServices.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G10000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000020000000000000001 /* Sources */,
+				G10000040000000000000001 /* SafariExtension */,
+				G10000060000000000000001 /* Resources */,
+				G10000070000000000000001 /* XcodeConfig */,
+				G10000080000000000000001 /* Frameworks */,
+				G10000090000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000020000000000000001 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				G10000030000000000000001 /* SpaceLookUp */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000001 /* SpaceLookUp */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* DictionaryLookupService.swift */,
+				F10000020000000000000001 /* KeyboardLayoutResolver.swift */,
+				F10000030000000000000001 /* LookUpActions.swift */,
+				F10000040000000000000001 /* SafariExtensionBridge.swift */,
+				F10000050000000000000001 /* SpaceInterceptManager.swift */,
+				F10000060000000000000001 /* SpaceLookUpApp.swift */,
+			);
+			path = SpaceLookUp;
+			sourceTree = "<group>";
+		};
+		G10000040000000000000001 /* SafariExtension */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* SafariWebExtensionHandler.swift */,
+				G10000050000000000000001 /* Resources */,
+			);
+			path = SafariExtension;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F20000020000000000000001 /* manifest.json */,
+				F20000030000000000000001 /* background.js */,
+				F20000040000000000000001 /* content.js */,
+				F20000050000000000000001 /* icon-48.png */,
+				F20000060000000000000001 /* icon-96.png */,
+				F20000070000000000000001 /* icon-128.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F10000070000000000000001 /* AppIcon.icns */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		G10000070000000000000001 /* XcodeConfig */ = {
+			isa = PBXGroup;
+			children = (
+				F10000080000000000000001 /* SpaceLookUp-Info.plist */,
+				F20000080000000000000001 /* SpaceLookUpExtension-Info.plist */,
+				F20000090000000000000001 /* SpaceLookUpExtension.entitlements */,
+			);
+			path = XcodeConfig;
+			sourceTree = "<group>";
+		};
+		G10000080000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F30000010000000000000001 /* SafariServices.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		G10000090000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				P10000010000000000000001 /* SpaceLookUp.app */,
+				P10000020000000000000001 /* SpaceLookUpExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* SpaceLookUp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000020000000000000001 /* Build configuration list for PBXNativeTarget "SpaceLookUp" */;
+			buildPhases = (
+				B10000010000000000000001 /* Sources */,
+				B10000020000000000000001 /* Frameworks */,
+				B10000030000000000000001 /* Resources */,
+				B10000040000000000000001 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D10000020000000000000001 /* PBXTargetDependency */,
+			);
+			name = SpaceLookUp;
+			productName = SpaceLookUp;
+			productReference = P10000010000000000000001 /* SpaceLookUp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T10000020000000000000001 /* SpaceLookUpExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000030000000000000001 /* Build configuration list for PBXNativeTarget "SpaceLookUpExtension" */;
+			buildPhases = (
+				B20000010000000000000001 /* Sources */,
+				B20000020000000000000001 /* Frameworks */,
+				B20000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SpaceLookUpExtension;
+			productName = SpaceLookUpExtension;
+			productReference = P10000020000000000000001 /* SpaceLookUpExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		R10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					T10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					T10000020000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXProject "SpaceLookUp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G10000010000000000000001;
+			productRefGroup = G10000090000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* SpaceLookUp */,
+				T10000020000000000000001 /* SpaceLookUpExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B10000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000070000000000000001 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000020000000000000001 /* manifest.json in Resources */,
+				A20000030000000000000001 /* background.js in Resources */,
+				A20000040000000000000001 /* content.js in Resources */,
+				A20000050000000000000001 /* icon-48.png in Resources */,
+				A20000060000000000000001 /* icon-96.png in Resources */,
+				A20000070000000000000001 /* icon-128.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* DictionaryLookupService.swift in Sources */,
+				A10000020000000000000001 /* KeyboardLayoutResolver.swift in Sources */,
+				A10000030000000000000001 /* LookUpActions.swift in Sources */,
+				A10000040000000000000001 /* SafariExtensionBridge.swift in Sources */,
+				A10000050000000000000001 /* SpaceInterceptManager.swift in Sources */,
+				A10000060000000000000001 /* SpaceLookUpApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D10000020000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T10000020000000000000001 /* SpaceLookUpExtension */;
+			targetProxy = D10000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9MQ4Q6U4A7;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = "XcodeConfig/SpaceLookUp-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.SpaceLookUp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		E20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9MQ4Q6U4A7;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = "XcodeConfig/SpaceLookUp-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.SpaceLookUp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		E30000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "XcodeConfig/SpaceLookUpExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9MQ4Q6U4A7;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = "XcodeConfig/SpaceLookUpExtension-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.SpaceLookUp.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		E30000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "XcodeConfig/SpaceLookUpExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 9MQ4Q6U4A7;
+				ENABLE_APP_SANDBOX = YES;
+				INFOPLIST_FILE = "XcodeConfig/SpaceLookUpExtension-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.SpaceLookUp.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C10000010000000000000001 /* Build configuration list for PBXProject "SpaceLookUp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000010000000000000001 /* Debug */,
+				E10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C10000020000000000000001 /* Build configuration list for PBXNativeTarget "SpaceLookUp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000010000000000000001 /* Debug */,
+				E20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C10000030000000000000001 /* Build configuration list for PBXNativeTarget "SpaceLookUpExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E30000010000000000000001 /* Debug */,
+				E30000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = R10000010000000000000001 /* Project object */;
+}

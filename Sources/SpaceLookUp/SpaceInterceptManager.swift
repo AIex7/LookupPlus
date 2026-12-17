@@ -27,12 +27,18 @@ final class SpaceInterceptManager: ObservableObject {
     private var swallowingLookupSpace = false
     private var swallowingToggleSpace = false
 
+    private let safariBridge = SafariExtensionBridge()
+    private let definitionPresenter = NativeDefinitionPresenter()
+    private var pendingAppKitPoint: NSPoint = .zero
+    private var pendingDKeyCode: CGKeyCode = CGKeyCode(kVK_ANSI_D)
+
     init() {
         refreshPermissionStatus()
         if !hasAccessibilityPermission {
             startPermissionPolling()
         }
         refreshKeyboardLayout()
+
         inputSourceObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
             object: nil,
@@ -41,6 +47,10 @@ final class SpaceInterceptManager: ObservableObject {
             Task { @MainActor [weak self] in
                 self?.refreshKeyboardLayout()
             }
+        }
+
+        safariBridge.startListening { [weak self] message in
+            self?.handleSafariBridgeMessage(message)
         }
     }
 
@@ -213,11 +223,46 @@ final class SpaceInterceptManager: ObservableObject {
 
     private func triggerLookUp() {
         let resolvedDKeyCode = KeyboardLayoutResolver.keyCode(for: "d") ?? CGKeyCode(kVK_ANSI_D)
+        let appKitPoint = NSEvent.mouseLocation
         refreshKeyboardLayout()
 
+        if !SafariExtensionBridge.isSafariFrontmost() {
+            DispatchQueue.main.async { [weak self] in
+                LookUpActions.sendCmdCtrlD(keyCode: resolvedDKeyCode)
+                self?.lastActionSummary = "Looked up (⌘⌃D)"
+            }
+            return
+        }
+
+        pendingAppKitPoint = appKitPoint
+        pendingDKeyCode = resolvedDKeyCode
+
         DispatchQueue.main.async { [weak self] in
-            LookUpActions.sendCmdCtrlD(keyCode: resolvedDKeyCode)
-            self?.lastActionSummary = "Looked up (⌘⌃D)"
+            guard let self else { return }
+            self.safariBridge.requestSafariCursorInspect(timeout: 0.25) { [weak self] in
+                guard let self else { return }
+                LookUpActions.sendCmdCtrlD(keyCode: self.pendingDKeyCode)
+                self.lastActionSummary = "Safari fallback (⌘⌃D)"
+            }
+        }
+    }
+
+    private func handleSafariBridgeMessage(_ message: SafariBridgeMessage) {
+        switch message {
+        case .cmdCtrlD(let requestId):
+            safariBridge.sendReply(requestId: requestId, matchedLength: 0)
+            LookUpActions.sendCmdCtrlD(keyCode: pendingDKeyCode)
+            lastActionSummary = "Media/Live Text → ⌘⌃D"
+
+        case .lookupText(let text, let requestId):
+            if let hit = LongestMatchDictionaryLookup.findLongestMatch(in: text, maxLength: 10) {
+                safariBridge.sendReply(requestId: requestId, matchedLength: hit.count)
+                definitionPresenter.showDefinition(for: hit, atAppKitPoint: pendingAppKitPoint)
+                lastActionSummary = "Looked up “\(hit)”"
+            } else {
+                safariBridge.sendReply(requestId: requestId, matchedLength: 0)
+                lastActionSummary = "No dictionary hit"
+            }
         }
     }
 
