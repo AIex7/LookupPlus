@@ -41,6 +41,8 @@ swiftc -O \
 cp "${ROOT_DIR}/SafariExtension/Resources/manifest.json" "${EXT_BUNDLE}/Contents/Resources/"
 cp "${ROOT_DIR}/SafariExtension/Resources/background.js" "${EXT_BUNDLE}/Contents/Resources/"
 cp "${ROOT_DIR}/SafariExtension/Resources/content.js" "${EXT_BUNDLE}/Contents/Resources/"
+cp "${ROOT_DIR}/SafariExtension/Resources/youtube-livetext.js" "${EXT_BUNDLE}/Contents/Resources/"
+cp "${ROOT_DIR}/SafariExtension/Resources/youtube-livetext.css" "${EXT_BUNDLE}/Contents/Resources/"
 
 # Generate AppIcon.icns for the app AND PNG icons (48, 96, 128) for the Safari extension
 swift - "${APP_BUNDLE}/Contents/Resources/AppIcon.icns" "${EXT_BUNDLE}/Contents/Resources" <<'SWIFT'

@@ -23,6 +23,8 @@
 		A20000060000000000000001 /* icon-96.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000060000000000000001 /* icon-96.png */; };
 		A20000070000000000000001 /* icon-128.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000070000000000000001 /* icon-128.png */; };
 		A20000080000000000000001 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F30000010000000000000001 /* SafariServices.framework */; };
+		A20000090000000000000001 /* youtube-livetext.js in Resources */ = {isa = PBXBuildFile; fileRef = F200000A0000000000000001 /* youtube-livetext.js */; };
+		A200000A0000000000000001 /* youtube-livetext.css in Resources */ = {isa = PBXBuildFile; fileRef = F200000B0000000000000001 /* youtube-livetext.css */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +69,8 @@
 		F20000070000000000000001 /* icon-128.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-128.png"; sourceTree = "<group>"; };
 		F20000080000000000000001 /* SpaceLookUpExtension-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SpaceLookUpExtension-Info.plist"; sourceTree = "<group>"; };
 		F20000090000000000000001 /* SpaceLookUpExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "SpaceLookUpExtension.entitlements"; sourceTree = "<group>"; };
+		F200000A0000000000000001 /* youtube-livetext.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "youtube-livetext.js"; sourceTree = "<group>"; };
+		F200000B0000000000000001 /* youtube-livetext.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = "youtube-livetext.css"; sourceTree = "<group>"; };
 		F30000010000000000000001 /* SafariServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SafariServices.framework; path = System/Library/Frameworks/SafariServices.framework; sourceTree = SDKROOT; };
 		P10000010000000000000001 /* SpaceLookUp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpaceLookUp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P10000020000000000000001 /* SpaceLookUpExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SpaceLookUpExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -142,6 +146,8 @@
 				F20000050000000000000001 /* icon-48.png */,
 				F20000060000000000000001 /* icon-96.png */,
 				F20000070000000000000001 /* icon-128.png */,
+				F200000A0000000000000001 /* youtube-livetext.js */,
+				F200000B0000000000000001 /* youtube-livetext.css */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -276,6 +282,8 @@
 				A20000050000000000000001 /* icon-48.png in Resources */,
 				A20000060000000000000001 /* icon-96.png in Resources */,
 				A20000070000000000000001 /* icon-128.png in Resources */,
+				A20000090000000000000001 /* youtube-livetext.js in Resources */,
+				A200000A0000000000000001 /* youtube-livetext.css in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

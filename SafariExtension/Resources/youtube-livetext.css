@@ -1,0 +1,27 @@
+/* Make non-control overlays transparent to pointer events while paused */
+.html5-video-player.yt-livetext-paused
+  > :not(.html5-video-container):not(.ytp-chrome-top):not(.ytp-chrome-bottom):not(.ytp-popup):not(.ytp-settings-menu) {
+  pointer-events: none !important;
+}
+
+/* Override YouTube's user-select: none so Safari Live Text can run on <video> */
+.html5-video-player.yt-livetext-paused,
+.html5-video-player.yt-livetext-paused .html5-video-container,
+.html5-video-player.yt-livetext-paused video.html5-main-video {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+.html5-video-player.yt-livetext-paused .html5-video-container,
+.html5-video-player.yt-livetext-paused video.html5-main-video {
+  pointer-events: auto !important;
+  z-index: 20 !important;
+}
+
+/* Keep YouTube's controls and menus interactive above the video */
+.html5-video-player.yt-livetext-paused .ytp-chrome-top,
+.html5-video-player.yt-livetext-paused .ytp-chrome-bottom,
+.html5-video-player.yt-livetext-paused .ytp-popup,
+.html5-video-player.yt-livetext-paused .ytp-settings-menu {
+  z-index: 60 !important;
+}
