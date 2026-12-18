@@ -11,9 +11,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private let headerItem = NSMenuItem()
     private let statusInfoItem = NSMenuItem()
+    private let autoOffItem = NSMenuItem()
+    private let shortcutMenuItem: NSMenuItem
     private let permissionSeparator = NSMenuItem.separator()
     private let grantAccessItem: NSMenuItem
     private let openSettingsItem: NSMenuItem
+    private var shortcutWindowController: ShortcutRecorderWindowController?
 
     private static let menuWidth: CGFloat = 248
 
@@ -22,6 +25,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.menu = NSMenu()
 
+        self.shortcutMenuItem = NSMenuItem(
+            title: "Change Toggle Shortcut…",
+            action: #selector(openShortcutRecorder),
+            keyEquivalent: ""
+        )
         self.grantAccessItem = NSMenuItem(
             title: "Grant Accessibility Access…",
             action: #selector(grantAccess),
@@ -57,6 +65,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         statusView.frame = NSRect(x: 0, y: 0, width: Self.menuWidth, height: 42)
         statusInfoItem.view = statusView
 
+        let autoOffView = NSHostingView(rootView: ControlCenterAutoOffView(manager: manager))
+        autoOffView.frame = NSRect(x: 0, y: 0, width: Self.menuWidth, height: 32)
+        autoOffItem.view = autoOffView
+
+        shortcutMenuItem.target = self
+        shortcutMenuItem.image = NSImage(systemSymbolName: "command", accessibilityDescription: nil)
+
         grantAccessItem.target = self
         grantAccessItem.image = NSImage(systemSymbolName: "lock.shield", accessibilityDescription: nil)
 
@@ -73,6 +88,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(headerItem)
         menu.addItem(.separator())
         menu.addItem(statusInfoItem)
+        menu.addItem(.separator())
+        menu.addItem(autoOffItem)
+        menu.addItem(shortcutMenuItem)
         menu.addItem(permissionSeparator)
         menu.addItem(grantAccessItem)
         menu.addItem(openSettingsItem)
@@ -90,6 +108,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             }
             .store(in: &cancellables)
 
+        manager.$toggleShortcut
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateStatusIcon()
+            }
+            .store(in: &cancellables)
+
         manager.$hasAccessibilityPermission
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -101,9 +126,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func updateStatusIcon() {
         guard let button = statusItem.button else { return }
         button.image = Self.makeMenuBarIcon(isEnabled: manager.isEnabled)
+        let shortcutText = manager.toggleShortcut.displayString
         button.toolTip = manager.isEnabled
-            ? "SpaceLookUp: On (⌥Space to toggle)"
-            : "SpaceLookUp: Off (⌥Space to toggle)"
+            ? "SpaceLookUp: On (\(shortcutText) to toggle)"
+            : "SpaceLookUp: Off (\(shortcutText) to toggle)"
     }
 
     private static func makeMenuBarIcon(isEnabled: Bool) -> NSImage {
@@ -156,6 +182,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         updatePermissionItems()
     }
 
+    @objc private func openShortcutRecorder() {
+        if shortcutWindowController == nil {
+            shortcutWindowController = ShortcutRecorderWindowController(manager: manager)
+        }
+        shortcutWindowController?.showWindow(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
     @objc private func grantAccess() {
         manager.requestAccessibilityPermission()
     }
@@ -179,7 +213,7 @@ private struct ControlCenterHeaderView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
 
-                Text("Toggle with ⌥Space")
+                Text("Toggle with \(manager.toggleShortcut.displayString)")
                     .font(.system(size: 10.5))
                     .foregroundStyle(.tertiary)
             }
@@ -187,6 +221,27 @@ private struct ControlCenterHeaderView: View {
             Spacer()
 
             Toggle("", isOn: $manager.isEnabled)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+        }
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct ControlCenterAutoOffView: View {
+    @ObservedObject var manager: SpaceInterceptManager
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Auto-Off on Typing")
+                .font(.system(size: 13))
+                .foregroundStyle(.primary)
+
+            Spacer()
+
+            Toggle("", isOn: $manager.autoTurnOffOnTyping)
                 .toggleStyle(.switch)
                 .controlSize(.small)
                 .labelsHidden()
@@ -234,6 +289,161 @@ private struct ControlCenterStatusView: View {
             return .orange
         }
         return manager.isEnabled ? .green : .secondary
+    }
+}
+
+@MainActor
+final class ShortcutRecorderWindowController: NSWindowController, NSWindowDelegate {
+    private let manager: SpaceInterceptManager
+
+    init(manager: SpaceInterceptManager) {
+        self.manager = manager
+
+        let panel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 156),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        panel.title = "Toggle Shortcut"
+        panel.isReleasedWhenClosed = false
+        panel.level = .floating
+        panel.center()
+
+        super.init(window: panel)
+        panel.delegate = self
+
+        let hosting = NSHostingView(rootView: ShortcutRecorderView(manager: manager, onClose: { [weak self] in
+            self?.close()
+        }))
+        panel.contentView = hosting
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func showWindow(_ sender: Any?) {
+        window?.center()
+        super.showWindow(sender)
+        window?.makeKeyAndOrderFront(sender)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        manager.isRecordingShortcut = false
+    }
+}
+
+@MainActor
+private final class ShortcutRecorderModel: ObservableObject {
+    @Published var isRecording = false
+    private var keyMonitor: Any?
+
+    func toggleRecording(manager: SpaceInterceptManager) {
+        if isRecording {
+            stopRecording(manager: manager)
+        } else {
+            startRecording(manager: manager)
+        }
+    }
+
+    func startRecording(manager: SpaceInterceptManager) {
+        isRecording = true
+        manager.isRecordingShortcut = true
+
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            if event.keyCode == 53 && event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+                self.stopRecording(manager: manager)
+                return nil
+            }
+
+            let cgFlags = Self.cgModifiers(from: event.modifierFlags)
+            guard !cgFlags.isEmpty else {
+                NSSound.beep()
+                return nil
+            }
+
+            manager.toggleShortcut = ToggleShortcut(keyCode: event.keyCode, modifiers: cgFlags.rawValue)
+            self.stopRecording(manager: manager)
+            return nil
+        }
+    }
+
+    func stopRecording(manager: SpaceInterceptManager) {
+        isRecording = false
+        manager.isRecordingShortcut = false
+        if let keyMonitor {
+            NSEvent.removeMonitor(keyMonitor)
+            self.keyMonitor = nil
+        }
+    }
+
+    private static func cgModifiers(from flags: NSEvent.ModifierFlags) -> CGEventFlags {
+        var result: CGEventFlags = []
+        if flags.contains(.command) { result.insert(.maskCommand) }
+        if flags.contains(.control) { result.insert(.maskControl) }
+        if flags.contains(.option) { result.insert(.maskAlternate) }
+        if flags.contains(.shift) { result.insert(.maskShift) }
+        return result
+    }
+}
+
+private struct ShortcutRecorderView: View {
+    @ObservedObject var manager: SpaceInterceptManager
+    @ObservedObject var recorder = ShortcutRecorderModel()
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Global Toggle Shortcut")
+                .font(.headline)
+
+            Button {
+                recorder.toggleRecording(manager: manager)
+            } label: {
+                Text(recorder.isRecording ? "Press shortcut…" : manager.toggleShortcut.displayString)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .frame(minWidth: 160)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(recorder.isRecording ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.08))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(recorder.isRecording ? Color.accentColor : Color.clear, lineWidth: 1.5)
+                    )
+            }
+            .buttonStyle(.plain)
+
+            Text(recorder.isRecording ? "Press a modifier + key (Esc to cancel)" : "Click above to record a new shortcut")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack {
+                Button("Reset to ⌥Space") {
+                    recorder.stopRecording(manager: manager)
+                    manager.toggleShortcut = .defaultShortcut
+                }
+                .disabled(manager.toggleShortcut == .defaultShortcut && !recorder.isRecording)
+
+                Spacer()
+
+                Button("Done") {
+                    recorder.stopRecording(manager: manager)
+                    onClose()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(18)
+        .frame(width: 320)
+        .onDisappear {
+            recorder.stopRecording(manager: manager)
+        }
     }
 }
 

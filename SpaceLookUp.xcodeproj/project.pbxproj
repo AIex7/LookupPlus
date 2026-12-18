@@ -13,6 +13,7 @@
 		A10000040000000000000001 /* SafariExtensionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000001 /* SafariExtensionBridge.swift */; };
 		A10000050000000000000001 /* SpaceInterceptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000001 /* SpaceInterceptManager.swift */; };
 		A10000060000000000000001 /* SpaceLookUpApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000001 /* SpaceLookUpApp.swift */; };
+		A10000090000000000000001 /* ToggleShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000090000000000000001 /* ToggleShortcut.swift */; };
 		A10000070000000000000001 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000001 /* AppIcon.icns */; };
 		A10000080000000000000001 /* SpaceLookUpExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = P10000020000000000000001 /* SpaceLookUpExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A20000010000000000000001 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* SafariWebExtensionHandler.swift */; };
@@ -58,6 +59,7 @@
 		F10000040000000000000001 /* SafariExtensionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariExtensionBridge.swift; sourceTree = "<group>"; };
 		F10000050000000000000001 /* SpaceInterceptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceInterceptManager.swift; sourceTree = "<group>"; };
 		F10000060000000000000001 /* SpaceLookUpApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLookUpApp.swift; sourceTree = "<group>"; };
+		F10000090000000000000001 /* ToggleShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleShortcut.swift; sourceTree = "<group>"; };
 		F10000070000000000000001 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		F10000080000000000000001 /* SpaceLookUp-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "SpaceLookUp-Info.plist"; sourceTree = "<group>"; };
 		F20000010000000000000001 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 				F10000040000000000000001 /* SafariExtensionBridge.swift */,
 				F10000050000000000000001 /* SpaceInterceptManager.swift */,
 				F10000060000000000000001 /* SpaceLookUpApp.swift */,
+				F10000090000000000000001 /* ToggleShortcut.swift */,
 			);
 			path = SpaceLookUp;
 			sourceTree = "<group>";
@@ -300,6 +303,7 @@
 				A10000040000000000000001 /* SafariExtensionBridge.swift in Sources */,
 				A10000050000000000000001 /* SpaceInterceptManager.swift in Sources */,
 				A10000060000000000000001 /* SpaceLookUpApp.swift in Sources */,
+				A10000090000000000000001 /* ToggleShortcut.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

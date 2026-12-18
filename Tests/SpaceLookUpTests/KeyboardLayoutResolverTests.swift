@@ -53,4 +53,30 @@ final class SpaceLookUpTests: XCTestCase {
 
         XCTAssertNil(hit)
     }
+
+    @MainActor
+    func testToggleShortcutMatchesAndFormatsDisplayString() {
+        let defaultShortcut = ToggleShortcut.defaultShortcut
+        XCTAssertEqual(defaultShortcut.displayString, "⌥Space")
+        XCTAssertTrue(defaultShortcut.matches(keyCode: 49, flags: .maskAlternate))
+        XCTAssertFalse(defaultShortcut.matches(keyCode: 49, flags: [.maskAlternate, .maskCommand]))
+
+        let custom = ToggleShortcut(
+            keyCode: 49,
+            modifiers: CGEventFlags([.maskCommand, .maskAlternate]).rawValue
+        )
+        XCTAssertEqual(custom.displayString, "⌥⌘Space")
+        XCTAssertTrue(custom.matches(keyCode: 49, flags: [.maskCommand, .maskAlternate]))
+    }
+
+    func testAlphanumericKeyClassifierDetectsLettersAndNumbers() {
+        XCTAssertTrue(AlphanumericKeyClassifier.isLetterOrNumber(characters: "a"))
+        XCTAssertTrue(AlphanumericKeyClassifier.isLetterOrNumber(characters: "Z"))
+        XCTAssertTrue(AlphanumericKeyClassifier.isLetterOrNumber(characters: "0"))
+        XCTAssertTrue(AlphanumericKeyClassifier.isLetterOrNumber(characters: "9"))
+        XCTAssertFalse(AlphanumericKeyClassifier.isLetterOrNumber(characters: " "))
+        XCTAssertFalse(AlphanumericKeyClassifier.isLetterOrNumber(characters: "\r"))
+        XCTAssertFalse(AlphanumericKeyClassifier.isLetterOrNumber(characters: ","))
+        XCTAssertFalse(AlphanumericKeyClassifier.isLetterOrNumber(characters: ""))
+    }
 }

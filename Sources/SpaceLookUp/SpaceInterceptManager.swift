@@ -4,6 +4,12 @@ import Carbon
 import Combine
 import Foundation
 
+public enum AlphanumericKeyClassifier {
+    public static func isLetterOrNumber(characters: String) -> Bool {
+        characters.unicodeScalars.contains { CharacterSet.alphanumerics.contains($0) }
+    }
+}
+
 @MainActor
 final class SpaceInterceptManager: ObservableObject {
     @Published var isEnabled = false {
@@ -14,18 +20,42 @@ final class SpaceInterceptManager: ObservableObject {
         }
     }
 
+    @Published var toggleShortcut: ToggleShortcut = ToggleShortcut.load() {
+        didSet {
+            if toggleShortcut != oldValue {
+                toggleShortcut.save()
+            }
+        }
+    }
+
+    @Published var autoTurnOffOnTyping: Bool = SpaceInterceptManager.loadAutoTurnOffOnTyping() {
+        didSet {
+            UserDefaults.standard.set(autoTurnOffOnTyping, forKey: Self.autoTurnOffDefaultsKey)
+        }
+    }
+
+    var isRecordingShortcut = false
+
     @Published private(set) var hasAccessibilityPermission = false
     @Published private(set) var lastActionSummary = "Off"
     @Published private(set) var currentLayoutName = "Unknown"
 
     private static let spaceKeyCode: Int64 = 49
+    private static let autoTurnOffDefaultsKey = "SpaceLookUp.autoTurnOffOnTyping"
+
+    private static func loadAutoTurnOffOnTyping() -> Bool {
+        if UserDefaults.standard.object(forKey: autoTurnOffDefaultsKey) == nil {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: autoTurnOffDefaultsKey)
+    }
 
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var permissionTimer: Timer?
     private var inputSourceObserver: NSObjectProtocol?
     private var swallowingLookupSpace = false
-    private var swallowingToggleSpace = false
+    private var swallowingToggleKeyCode: Int64?
 
     private let safariBridge = SafariExtensionBridge()
     private let definitionPresenter = NativeDefinitionPresenter()
@@ -158,26 +188,23 @@ final class SpaceInterceptManager: ObservableObject {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
             }
             swallowingLookupSpace = false
-            swallowingToggleSpace = false
+            swallowingToggleKeyCode = nil
             return Unmanaged.passUnretained(event)
         }
 
-        // Ignore our own synthetic events
-        if event.getIntegerValueField(.eventSourceUserData) == LookUpActions.syntheticEventTag {
+        // Ignore our own synthetic events and let the shortcut recorder capture keys undisturbed
+        if event.getIntegerValueField(.eventSourceUserData) == LookUpActions.syntheticEventTag || isRecordingShortcut {
             return Unmanaged.passUnretained(event)
         }
 
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-        guard keyCode == Self.spaceKeyCode else {
-            return Unmanaged.passUnretained(event)
-        }
 
         if type == .keyUp {
-            if swallowingToggleSpace {
-                swallowingToggleSpace = false
+            if let swallowingToggleKeyCode, keyCode == swallowingToggleKeyCode {
+                self.swallowingToggleKeyCode = nil
                 return nil
             }
-            if swallowingLookupSpace {
+            if swallowingLookupSpace, keyCode == Self.spaceKeyCode {
                 swallowingLookupSpace = false
                 return nil
             }
@@ -185,40 +212,55 @@ final class SpaceInterceptManager: ObservableObject {
         }
 
         if type == .keyDown {
-            let relevantModifiers: CGEventFlags = [
-                .maskCommand,
-                .maskControl,
-                .maskAlternate,
-                .maskShift
-            ]
-            let activeModifiers = event.flags.intersection(relevantModifiers)
             let isAutorepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
 
-            // Option + Space toggles SpaceLookUp ON / OFF globally
-            if activeModifiers == .maskAlternate {
+            // Customizable global toggle shortcut (default: Option + Space)
+            if toggleShortcut.matches(keyCode: keyCode, flags: event.flags) {
                 if isAutorepeat {
-                    return swallowingToggleSpace ? nil : Unmanaged.passUnretained(event)
+                    return swallowingToggleKeyCode == keyCode ? nil : Unmanaged.passUnretained(event)
                 }
-                swallowingToggleSpace = true
+                swallowingToggleKeyCode = keyCode
                 isEnabled.toggle()
                 return nil
             }
 
             // Plain Space (no modifiers) triggers Look Up only when toggled ON
-            guard isEnabled, activeModifiers.isEmpty else {
-                return Unmanaged.passUnretained(event)
+            if keyCode == Self.spaceKeyCode {
+                let activeModifiers = event.flags.intersection(ToggleShortcut.relevantModifiers)
+                guard isEnabled, activeModifiers.isEmpty else {
+                    return Unmanaged.passUnretained(event)
+                }
+
+                if isAutorepeat {
+                    return swallowingLookupSpace ? nil : Unmanaged.passUnretained(event)
+                }
+
+                swallowingLookupSpace = true
+                triggerLookUp()
+                return nil
             }
 
-            if isAutorepeat {
-                return swallowingLookupSpace ? nil : Unmanaged.passUnretained(event)
+            // If enabled and Auto-Off on Typing is ON, typing any letter or number turns SpaceLookUp OFF
+            if isEnabled, autoTurnOffOnTyping, !isAutorepeat {
+                let commandModifiers: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate]
+                if event.flags.intersection(commandModifiers).isEmpty,
+                   isAlphanumericEvent(event) {
+                    isEnabled = false
+                    lastActionSummary = "Off (auto-paused on typing)"
+                }
             }
-
-            swallowingLookupSpace = true
-            triggerLookUp()
-            return nil
         }
 
         return Unmanaged.passUnretained(event)
+    }
+
+    private func isAlphanumericEvent(_ event: CGEvent) -> Bool {
+        var length = 0
+        var buffer = [UniChar](repeating: 0, count: 4)
+        event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &length, unicodeString: &buffer)
+        guard length > 0 else { return false }
+        let chars = String(utf16CodeUnits: buffer, count: length)
+        return AlphanumericKeyClassifier.isLetterOrNumber(characters: chars)
     }
 
     private func triggerLookUp() {
