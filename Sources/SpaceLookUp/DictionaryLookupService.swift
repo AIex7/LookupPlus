@@ -59,7 +59,10 @@ final class NativeDefinitionPresenter {
 
         let attributed = NSAttributedString(
             string: term,
-            attributes: [.font: NSFont.systemFont(ofSize: 14)]
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 0.01),
+                .foregroundColor: NSColor.clear
+            ]
         )
         let fullRange = NSRange(location: 0, length: (term as NSString).length)
 
