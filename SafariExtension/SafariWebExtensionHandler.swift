@@ -13,12 +13,18 @@ public final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandli
         let action = (message?["action"] as? String) ?? "cmdCtrlD"
         let requestId = UUID().uuidString
 
-        var payload: [String: String] = [
+        var payload: [String: Any] = [
             "action": action,
             "requestId": requestId
         ]
         if let text = message?["text"] as? String {
             payload["text"] = text
+        }
+        if let distAbove = message?["distAbove"] as? NSNumber {
+            payload["distAbove"] = distAbove.doubleValue
+        }
+        if let distBelow = message?["distBelow"] as? NSNumber {
+            payload["distBelow"] = distBelow.doubleValue
         }
 
         let jsonString: String?

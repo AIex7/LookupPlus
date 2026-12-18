@@ -4,7 +4,7 @@ import Foundation
 
 enum SafariBridgeMessage {
     case cmdCtrlD(requestId: String?)
-    case lookupText(text: String, requestId: String?)
+    case lookupText(text: String, requestId: String?, distAbove: CGFloat, distBelow: CGFloat)
 }
 
 /// Bridges the SpaceLookUp menu bar app with the embedded Safari Web Extension.
@@ -43,6 +43,8 @@ final class SafariExtensionBridge {
             var action = notification.userInfo?["action"] as? String
             var text = notification.userInfo?["text"] as? String
             var requestId = notification.userInfo?["requestId"] as? String
+            var distAbove: CGFloat = 10
+            var distBelow: CGFloat = 10
 
             if action == nil,
                let jsonString = notification.object as? String,
@@ -51,6 +53,12 @@ final class SafariExtensionBridge {
                 action = dict["action"] as? String
                 text = dict["text"] as? String
                 requestId = dict["requestId"] as? String
+                if let above = dict["distAbove"] as? NSNumber {
+                    distAbove = CGFloat(above.doubleValue)
+                }
+                if let below = dict["distBelow"] as? NSNumber {
+                    distBelow = CGFloat(below.doubleValue)
+                }
             }
 
             Task { @MainActor [weak self] in
@@ -61,7 +69,12 @@ final class SafariExtensionBridge {
                 switch action {
                 case "lookupText":
                     if let text, !text.isEmpty {
-                        self.onMessage?(.lookupText(text: text, requestId: requestId))
+                        self.onMessage?(.lookupText(
+                            text: text,
+                            requestId: requestId,
+                            distAbove: distAbove,
+                            distBelow: distBelow
+                        ))
                     } else {
                         self.onMessage?(.cmdCtrlD(requestId: requestId))
                     }

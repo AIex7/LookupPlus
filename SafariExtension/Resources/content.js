@@ -235,7 +235,28 @@
     }
 
     if (!collected.trim()) return null;
-    return { text: collected, charPositions };
+
+    // Measure the character's vertical bounds (including any enclosing <ruby> furigana)
+    // relative to the mouse cursor so the native Dictionary popover never overlaps the text.
+    const anchorCharRect = getCharRect(charPositions[0].node, charPositions[0].start);
+    let topEdge = anchorCharRect ? anchorCharRect.top : y;
+    let bottomEdge = anchorCharRect ? anchorCharRect.bottom : y;
+
+    const rubyEl =
+      charPositions[0].node.parentElement &&
+      charPositions[0].node.parentElement.closest("ruby");
+    if (rubyEl) {
+      const rubyRect = rubyEl.getBoundingClientRect();
+      if (rubyRect.height > 0 && rubyRect.height < 120) {
+        topEdge = Math.min(topEdge, rubyRect.top);
+        bottomEdge = Math.max(bottomEdge, rubyRect.bottom);
+      }
+    }
+
+    const distAbove = Math.max(0, Math.min(80, Math.round(y - topEdge)));
+    const distBelow = Math.max(0, Math.min(80, Math.round(bottomEdge - y)));
+
+    return { text: collected, charPositions, distAbove, distBelow };
   }
 
   window.addEventListener(
@@ -255,7 +276,12 @@
 
       const extracted = extractTextAtPoint(lastMouseX, lastMouseY);
       const payload = extracted
-        ? { action: "lookupText", text: extracted.text }
+        ? {
+            action: "lookupText",
+            text: extracted.text,
+            distAbove: extracted.distAbove,
+            distBelow: extracted.distBelow
+          }
         : { action: "cmdCtrlD" };
 
       browser.runtime

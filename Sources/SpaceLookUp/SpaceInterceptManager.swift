@@ -254,10 +254,15 @@ final class SpaceInterceptManager: ObservableObject {
             LookUpActions.sendCmdCtrlD(keyCode: pendingDKeyCode)
             lastActionSummary = "Media/Live Text → ⌘⌃D"
 
-        case .lookupText(let text, let requestId):
+        case .lookupText(let text, let requestId, let distAbove, let distBelow):
             if let hit = LongestMatchDictionaryLookup.findLongestMatch(in: text, maxLength: 10) {
                 safariBridge.sendReply(requestId: requestId, matchedLength: hit.count)
-                definitionPresenter.showDefinition(for: hit, atAppKitPoint: pendingAppKitPoint)
+                definitionPresenter.showDefinition(
+                    for: hit,
+                    atAppKitPoint: pendingAppKitPoint,
+                    distAbove: distAbove,
+                    distBelow: distBelow
+                )
                 lastActionSummary = "Looked up “\(hit)”"
             } else {
                 safariBridge.sendReply(requestId: requestId, matchedLength: 0)

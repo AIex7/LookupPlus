@@ -52,9 +52,32 @@ public enum LongestMatchDictionaryLookup {
 final class NativeDefinitionPresenter {
     private var anchorPanel: NSPanel?
 
-    func showDefinition(for term: String, atAppKitPoint nsPoint: NSPoint) {
+    func showDefinition(
+        for term: String,
+        atAppKitPoint nsPoint: NSPoint,
+        distAbove: CGFloat = 10,
+        distBelow: CGFloat = 10
+    ) {
         let panel = ensureAnchorPanel()
-        panel.setFrameOrigin(NSPoint(x: nsPoint.x, y: nsPoint.y - 2))
+        let gap: CGFloat = 6
+
+        // Anchor to the bottom edge of the word when macOS will open the popover below
+        // (more space below than above), or the top edge when macOS will flip it above.
+        let screen = NSScreen.screens.first { $0.frame.contains(nsPoint) } ?? NSScreen.main
+        let anchorY: CGFloat
+        if let visible = screen?.visibleFrame {
+            let spaceAbove = visible.maxY - nsPoint.y
+            let spaceBelow = nsPoint.y - visible.minY
+            if spaceBelow >= spaceAbove {
+                anchorY = nsPoint.y - distBelow - gap
+            } else {
+                anchorY = nsPoint.y + distAbove + gap
+            }
+        } else {
+            anchorY = nsPoint.y - distBelow - gap
+        }
+
+        panel.setFrameOrigin(NSPoint(x: nsPoint.x, y: anchorY))
         panel.orderFront(nil)
 
         let attributed = NSAttributedString(
