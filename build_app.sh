@@ -61,7 +61,7 @@ let icnsEntries: [(String, Int)] = [
     ("ic10", 1024)
 ]
 
-func renderIconPNG(px: Int) -> Data {
+func renderIconPNG(px: Int, monochrome: Bool = false) -> Data {
     let s = CGFloat(px)
     let rep = NSBitmapImageRep(
         bitmapDataPlanes: nil,
@@ -85,25 +85,37 @@ func renderIconPNG(px: Int) -> Data {
     let radius = cardRect.width * 0.225
     let path = NSBezierPath(roundedRect: cardRect, xRadius: radius, yRadius: radius)
 
-    // Clean dark-slate macOS squircle background
-    let gradient = NSGradient(
-        starting: NSColor(calibratedRed: 0.14, green: 0.16, blue: 0.21, alpha: 1.0),
-        ending: NSColor(calibratedRed: 0.08, green: 0.09, blue: 0.13, alpha: 1.0)
-    )!
-    gradient.draw(in: path, angle: -90)
+    if monochrome {
+        // Pure monochrome charcoal gradient background for the Safari extension icon
+        let gradient = NSGradient(
+            starting: NSColor(calibratedWhite: 0.20, alpha: 1.0),
+            ending: NSColor(calibratedWhite: 0.10, alpha: 1.0)
+        )!
+        gradient.draw(in: path, angle: -90)
+    } else {
+        // Clean dark-slate macOS squircle background
+        let gradient = NSGradient(
+            starting: NSColor(calibratedRed: 0.14, green: 0.16, blue: 0.21, alpha: 1.0),
+            ending: NSColor(calibratedRed: 0.08, green: 0.09, blue: 0.13, alpha: 1.0)
+        )!
+        gradient.draw(in: path, angle: -90)
+    }
 
     // Subtle edge highlight
     NSColor.white.withAlphaComponent(0.12).setStroke()
     path.lineWidth = max(1, s * 0.012)
     path.stroke()
 
-    // Crisp magnifying glass symbol in macOS blue
+    // Crisp magnifying glass symbol (white for monochrome extension icon, macOS blue for app icon)
+    let symColor = monochrome
+        ? NSColor(calibratedWhite: 0.96, alpha: 1.0)
+        : NSColor(calibratedRed: 0.22, green: 0.56, blue: 1.0, alpha: 1.0)
     let symConfig = NSImage.SymbolConfiguration(pointSize: s * 0.44, weight: .semibold)
     if let symbol = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: nil)?
         .withSymbolConfiguration(symConfig) {
         let tintedSym = NSImage(size: symbol.size, flipped: false) { r in
             symbol.draw(in: r)
-            NSColor(calibratedRed: 0.22, green: 0.56, blue: 1.0, alpha: 1.0).set()
+            symColor.set()
             r.fill(using: .sourceAtop)
             return true
         }
@@ -122,7 +134,7 @@ func renderIconPNG(px: Int) -> Data {
 
 var body = Data()
 for (fourCC, px) in icnsEntries {
-    let png = renderIconPNG(px: px)
+    let png = renderIconPNG(px: px, monochrome: false)
     var chunkLen = UInt32(png.count + 8).bigEndian
     body.append(fourCC.data(using: .ascii)!)
     body.append(Data(bytes: &chunkLen, count: 4))
@@ -137,7 +149,7 @@ icns.append(body)
 try icns.write(to: URL(fileURLWithPath: icnsPath))
 
 for px in [48, 96, 128] {
-    let png = renderIconPNG(px: px)
+    let png = renderIconPNG(px: px, monochrome: true)
     let url = URL(fileURLWithPath: extResDir).appendingPathComponent("icon-\(px).png")
     try png.write(to: url)
 }
