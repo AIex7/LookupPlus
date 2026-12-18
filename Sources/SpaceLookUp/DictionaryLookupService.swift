@@ -61,20 +61,25 @@ final class NativeDefinitionPresenter {
         let panel = ensureAnchorPanel()
         let gap: CGFloat = 6
 
-        // Anchor to the bottom edge of the word when macOS will open the popover below
-        // (more space below than above), or the top edge when macOS will flip it above.
+        // NSView.showDefinition prefers opening ABOVE the anchor and flips BELOW when
+        // there isn't enough room above (~410-440pt). In that ~395-465pt dead zone,
+        // center on the word so we never anchor to the opposite edge.
+        let lowThreshold: CGFloat = 395
+        let highThreshold: CGFloat = 465
         let screen = NSScreen.screens.first { $0.frame.contains(nsPoint) } ?? NSScreen.main
         let anchorY: CGFloat
         if let visible = screen?.visibleFrame {
             let spaceAbove = visible.maxY - nsPoint.y
             let spaceBelow = nsPoint.y - visible.minY
-            if spaceBelow >= spaceAbove {
+            if spaceAbove < lowThreshold && spaceBelow > spaceAbove {
                 anchorY = nsPoint.y - distBelow - gap
+            } else if spaceAbove <= highThreshold && spaceBelow > spaceAbove {
+                anchorY = nsPoint.y + (distAbove - distBelow) / 2
             } else {
                 anchorY = nsPoint.y + distAbove + gap
             }
         } else {
-            anchorY = nsPoint.y - distBelow - gap
+            anchorY = nsPoint.y + distAbove + gap
         }
 
         panel.setFrameOrigin(NSPoint(x: nsPoint.x, y: anchorY))
